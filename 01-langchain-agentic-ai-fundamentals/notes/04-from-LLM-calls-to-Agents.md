@@ -12,6 +12,10 @@
   - [2.2 Three Waves of AI](#22-three-waves-of-ai)
   - [2.3 Real-World Applications](#23-real-world-applications)
   - [2.4 Implications for Work](#24-implications-for-work)
+- [3. From LLM Calls to Agents](#3-from-llm-calls-to-agents)
+  - [3.1 Understanding AI Agents and Their Levels of Autonomy](#31-understanding-ai-agents-and-their-levels-of-autonomy)
+  - [3.2 Levels of Agentic AI](#32-levels-of-agentic-ai)
+  - [3.3 Choosing the Right Approach](#33-choosing-the-right-approach)
 
 ## 1. introduction to Agentic Frameworks
 
@@ -70,3 +74,24 @@ AI has progressed through three major waves:
 ### 2.4 Implications for Work
 
 The shift to agentic AI is not only about adopting new technology; it requires redesigning workflows so intelligent agents can automate, replace, or enhance individual components. The future of work will depend on how effectively organizations design, implement, and collaborate with these agents to improve efficiency, innovation, and human–AI integration.
+
+## 3. From LLM Calls to Agents
+
+### 3.1 Understanding AI Agents and Their Levels of Autonomy
+
+AI agents interact with their environment, process information, and take action. Traditional AI agents, like vacuum robots, use sensors to perceive their surroundings and actuators to perform tasks. More recent AI agents, such as LLM-based systems, process text input and generate responses.
+
+### 3.2 Levels of Agentic AI
+
+Different AI systems require different levels of autonomy. The more control given to an AI system, the more “agentic” it becomes.
+
+- **Code:** Full control over decisions by explicitly coding every step. Best for critical tasks like deleting user records.
+- **LLM Call:** Single-step responses using an LLM. Works well for FAQ chatbots.
+- **Chain:** Multi-step processes in a fixed sequence. Ideal for structured workflows like text cleaning and summarization.
+- **Router:** Multi-step tasks with branching decisions but no loops. Useful for customer support systems that classify queries.
+- **State Machines:** Workflows with loops and decision-making based on prior steps. Suitable for iterative tasks like content refinement.
+- **Autonomous:** Fully independent systems that act without user input. Best for safe, automated tasks like supply tracking and reordering.
+
+### 3.3 Choosing the Right Approach
+
+More autonomy increases complexity in deployment and maintenance. Selecting the right agentic level ensures efficiency while balancing control and automation.
