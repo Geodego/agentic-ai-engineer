@@ -79,21 +79,25 @@ The shift to agentic AI is not only about adopting new technology; it requires r
 
 ### 3.1 Understanding AI Agents and Their Levels of Autonomy
 
-AI agents interact with their environment, process information, and take action. Traditional AI agents, like vacuum robots, use sensors to perceive their surroundings and actuators to perform tasks. More recent AI agents, such as LLM-based systems, process text input and generate responses.
+Defining an agent is not straightforward. Traditionally, an agent is a system that interacts with its environment by collecting data and performing tasks through actuators. A vacuum robot, for example, perceives its surroundings with cameras and sensors, then uses its wheels and vacuum extractor to clean the environment.
+
+Under this broad definition, a tool such as ChatGPT can also be considered an agent: it perceives user queries and responds through text generation. However, a human must interpret its responses and take action, making human intervention a bottleneck.
+
+A more recent, application-oriented definition describes an AI agent as a system that uses an LLM to control application flow. Some systems follow predefined steps, while others make increasingly autonomous decisions. Agentic behavior is therefore best understood as a spectrum rather than a strict distinction between agents and non-agents.
 
 ### 3.2 Levels of Agentic AI
 
-Different AI systems require different levels of autonomy. The more control given to an AI system, the more “agentic” it becomes.
+Different use cases require different levels of autonomy. The more control given to an AI system, the more “agentic” it becomes.
 
 ![Agentic levels from code to autonomous systems as control given to the system increases](assets/04-from-llm-calls-to-agents/agentic-levels.png)
 
-- **Code:** Full control over decisions by explicitly coding every step. Best for critical tasks like deleting user records.
+- **Code:** Explicitly code every step to retain full control over decisions. This is the safest option for critical tasks such as deleting user records.
 - **LLM Call:** Single-step responses using an LLM. Works well for FAQ chatbots.
-- **Chain:** Multi-step processes in a fixed sequence. Ideal for structured workflows like text cleaning and summarization.
-- **Router:** Multi-step tasks with branching decisions but no loops. Useful for customer support systems that classify queries.
-- **State Machines:** Workflows with loops and decision-making based on prior steps. Suitable for iterative tasks like content refinement.
-- **Autonomous:** Fully independent systems that act without user input. Best for safe, automated tasks like supply tracking and reordering.
+- **Chain:** Multi-step processes in a fixed sequence, where each step receives the previous step's output. For example: clean text → summarize it → output it as JSON.
+- **Router:** Multi-step tasks with branching decisions but no loops. For example, a customer support system can classify a request, then either answer it or escalate it to a human.
+- **State Machines:** Workflows with loops and decisions based on the current and previous states. For example: generate a social media draft → review it → publish it if approved or return it for revision until it is ready.
+- **Autonomous:** Systems that initiate actions and make decisions without user input. They should only control tasks where independent action is safe and appropriate safeguards are in place, such as tracking office supplies and ordering replacements when needed.
 
 ### 3.3 Choosing the Right Approach
 
-More autonomy increases complexity in deployment and maintenance. Selecting the right agentic level ensures efficiency while balancing control and automation.
+Increasing a system's autonomy also increases the difficulty and cost of deploying, operating, and maintaining it. Understanding the problem, its risks, and the amount of control it requires helps select the appropriate agentic level while using time and resources effectively.
