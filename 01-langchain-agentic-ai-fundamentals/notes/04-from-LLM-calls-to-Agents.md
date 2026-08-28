@@ -85,6 +85,8 @@ AI agents interact with their environment, process information, and take action.
 
 Different AI systems require different levels of autonomy. The more control given to an AI system, the more “agentic” it becomes.
 
+![Agentic levels from code to autonomous systems as control given to the system increases](assets/04-from-llm-calls-to-agents/agentic-levels.png)
+
 - **Code:** Full control over decisions by explicitly coding every step. Best for critical tasks like deleting user records.
 - **LLM Call:** Single-step responses using an LLM. Works well for FAQ chatbots.
 - **Chain:** Multi-step processes in a fixed sequence. Ideal for structured workflows like text cleaning and summarization.
