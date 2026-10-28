@@ -243,6 +243,14 @@ The `suffix` defines what appears at the end of the complete prompt. Its
 `few_shot_prompt.invoke()`. This places the examples first and the new question
 last, where the model can respond to it using the examples as guidance.
 
+The example dictionary keys are chosen by you and must match the
+placeholders in `example_prompt`. Here, `thought` contains an explanation
+of the example’s answer; it has no special meaning to LangChain and is
+not required by `FewShotPromptTemplate`. You can rename or remove it,
+provided you also update the placeholders and `input_variables` in
+`example_prompt`. Its value is supplied in each example, not generated
+by LangChain.
+
 ```python
 examples = [
     {"input": "A train leaves City A...", "thought": "...", "output": "2 hours"},
