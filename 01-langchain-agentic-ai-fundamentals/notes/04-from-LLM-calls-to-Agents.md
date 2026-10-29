@@ -16,6 +16,10 @@
   - [3.1 Understanding AI Agents and Their Levels of Autonomy](#31-understanding-ai-agents-and-their-levels-of-autonomy)
   - [3.2 Levels of Agentic AI](#32-levels-of-agentic-ai)
   - [3.3 Choosing the Right Approach](#33-choosing-the-right-approach)
+- [4. Agentic Design Patterns](#4-agentic-design-patterns)
+  - [4.1 Enhancing LLM Performance with Design Patterns](#41-enhancing-llm-performance-with-design-patterns)
+  - [4.2 The 4 Design Patterns for AI Agents](#42-the-4-design-patterns-for-ai-agents)
+  - [4.3 Choosing the Right Pattern](#43-choosing-the-right-pattern)
 
 ## 1. introduction to Agentic Frameworks
 
@@ -53,7 +57,7 @@ By the end, you’ll have a strong foundation in AI agent design and will be abl
 
 ### 2.1 Market Momentum
 
-The global AI agents market is projected to grow from approximately $5.1 billion in 2024 to $47.1 billion by 2030. Agent offerings from Salesforce, Google, Oracle, Retool, and Zapier—along with significant startup funding—reflect the belief that LLMs and traditional robotic process automation (RPA) are not sufficient for fully autonomous, end-to-end workflows.
+The global AI agents market is projected to grow from approximately \$5.1 billion in 2024 to \$47.1 billion by 2030. Agent offerings from Salesforce, Google, Oracle, Retool, and Zapier—along with significant startup funding—reflect the belief that LLMs and traditional robotic process automation (RPA) are not sufficient for fully autonomous, end-to-end workflows.
 
 ### 2.2 Three Waves of AI
 
@@ -101,3 +105,24 @@ Different use cases require different levels of autonomy. The more control given
 ### 3.3 Choosing the Right Approach
 
 Increasing a system's autonomy also increases the difficulty and cost of deploying, operating, and maintaining it. Understanding the problem, its risks, and the amount of control it requires helps select the appropriate agentic level while using time and resources effectively.
+
+## 4. Agentic Design Patterns
+
+### 4.1 Enhancing LLM Performance with Design Patterns
+
+Large language models can generate responses without examples using zero-shot prompting, relying on their training knowledge. While larger models tend to perform better in this setting, research shows that design patterns significantly improve their effectiveness.
+
+For example, GPT-3.5 achieved only 48.1% accuracy on the HumanEval coding benchmark using zero-shot prompting. But with an agentic workflow, performance increased to 95.1%.
+
+### 4.2 The 4 Design Patterns for AI Agents
+
+To address challenges like low reliability and unpredictability, AI agents can follow structured design patterns. These patterns enhance performance and improve outcomes.
+
+- **Reflection:** The model generates output, evaluates its quality, and refines it in cycles. Useful for improving software documentation or debugging code.
+- **Tool Use:** The model interacts with external systems like APIs or databases. Helps fetch real-time data, perform calculations, or run code.
+- **Planning:** The model breaks down tasks into steps, creating a structured approach to problem-solving. Ideal for complex workflows requiring multiple decisions.
+- **Multi-agent Collaboration:** Multiple AI agents work together, each specializing in different tasks. Similar to a team of experts handling a project.
+
+### 4.3 Choosing the Right Pattern
+
+By selecting the right design pattern, AI agents become more reliable and capable of handling more complex tasks efficiently. Applying these patterns improves performance, enhances accuracy, and ensures better results in real-world applications.

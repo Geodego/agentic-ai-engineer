@@ -10,6 +10,7 @@ workflows.
 - [02. Structured Outputs](notes/02-structured-outputs.md)
 - [03. Multi-Step Worflows](notes/03-multi-step-worflows.md)
 - [04. From LLM Calls to Agents](notes/04-from-LLM-calls-to-Agents.md)
+- [05. Extending Agents with Tools](notes/05-extending-agents-with-tools.md)
 
 ## Exercises
 
