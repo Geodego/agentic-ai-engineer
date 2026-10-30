@@ -19,8 +19,6 @@
 
 ## 1. Extending Agents with Tools
 
-How a tool call works: the model requests a call to `get_weather`. Your application runs the function and sends the result back to the model, as the diagram in the video shows.
-
 ### 1.1 Giving AI Agents the Power to Act with Tools
 
 Language models are strong at reasoning, but without tools, they can only talk—not act. Tools extend an agent’s capabilities beyond text, allowing it to interact with real-world systems like APIs, databases, and mathematical engines.
@@ -44,8 +42,6 @@ To enable Function Calling, two components are needed:
 
 For example, when a user asks, “What’s the weather in São Paulo?”, the model sends a `tool_call` to `get_weather(city="Sao Paulo")`. The backend retrieves the data, returns the result, and the model incorporates it into a natural reply.
 
-More advanced developments are emerging. OpenAI’s Operator, Anthropic’s Model Context Protocol (MCP), and Google’s Agent-to-Agent (A2A) initiative aim to standardize how tools are accessed and how agents communicate across systems. These trends point toward a future of collaborative, multi-agent systems where each agent specializes in a task.
-
 In summary:
 
 - Tools turn agents from passive responders into active problem-solvers.
@@ -55,6 +51,8 @@ In summary:
 ![Agent tools: web search APIs, math functions, APIs and webhooks, databases, and agents](assets/05-extending-agents-with-tools/agent-tools.png)
 
 ### 1.2 Emerging Trends in Agentic AI
+
+More advanced developments are emerging. OpenAI’s Operator, Anthropic’s Model Context Protocol (MCP), and Google’s Agent2Agent (A2A) protocol aim to standardize how tools are accessed and how agents communicate across systems. These trends point toward a future of collaborative, multi-agent systems where each agent specializes in a task.
 
 ![Emerging trends in agentic AI: OpenAI's Operator Computer-Using Agent (CUA), Anthropic's Model Context Protocol (MCP), and Google's Agent2Agent Protocol (A2A)](assets/05-extending-agents-with-tools/emerging-trends-in-agentic-ai.png)
 
@@ -103,9 +101,9 @@ def power(base: int, exponent: int) -> int:
 
 
 @tool("multiply")
-def multiply(x: int, y: int) -> int:
+def multiply(a: int, b: int) -> int:
     """Multiply two numbers together."""
-    return x * y
+    return a * b
 ```
 
 The model reads the description when deciding whether to call a tool, so write it clearly.
@@ -144,7 +142,7 @@ llm = ChatOpenAI(model="gpt-4o-mini")
 llm_with_tools = llm.bind_tools(tools)
 ```
 
-Binding only describes the tools to the model: their names, descriptions, and argument schemas. It does not make LangChain run them. Executing a requested tool stays in your code, as section 2.6 shows.
+Binding only describes the tools to the model: their names, descriptions, and argument schemas. The model never sees the Python functions, and LangChain does not run them for you; executing a requested tool stays in your code, as section 2.6 shows.
 
 ### 2.5 How the Model Decides When to Use a Tool
 
@@ -180,14 +178,14 @@ print(response.tool_calls)
 [{'name': 'power', 'args': {'base': 2, 'exponent': 3}, 'id': 'call_abc123', 'type': 'tool_call'}]
 ```
 
-The model cannot run the tool itself: it only knows the schema sent by `bind_tools()`, not the Python function. Keeping execution in the application is also deliberate, because tools can have real effects, such as sending an email or writing to a database, and your code can validate, log, or refuse a call before running it.
+Leaving execution to your application is deliberate: tools can have real effects, such as sending an email or writing to a database, so your code can validate, log, or refuse a call before running it.
 
-The application must therefore execute each requested call: look up the tool by name, invoke it with the arguments, and wrap the result in a `ToolMessage` linked to the call's ID. The model can request several calls at once, so loop over all of them:
+For each requested call, the application looks up the tool by name, invokes it with the arguments, and wraps the result in a `ToolMessage` linked to the call's ID. The model can request several calls at once, so loop over all of them. First, add the `AIMessage` containing the tool calls to `messages`: it must precede its `ToolMessage` results, or the model provider rejects the next request.
 
 ```python
 from langchain_core.messages import ToolMessage
 
-messages.append(response)  # the tool request must precede its results
+messages.append(response)
 
 for tool_call in response.tool_calls:
     tool = tool_map[tool_call["name"]]
@@ -195,9 +193,7 @@ for tool_call in response.tool_calls:
     messages.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
 ```
 
-The `AIMessage` containing the tool calls must be added to `messages` before its `ToolMessage` results; otherwise, the model provider rejects the next request.
-
-Two shortcuts are worth knowing:
+Two related helpers are worth knowing:
 
 - `tool.invoke(tool_call)`, passing the whole tool call, runs the tool and returns a ready-made `ToolMessage`.
 - `parse_tool_calls(response.additional_kwargs["tool_calls"])`, from `langchain_core.output_parsers.openai_tools`, parses the raw provider output into the same structure as `response.tool_calls`, which is already parsed for you.
