@@ -28,6 +28,15 @@
     - [3.3.4 Execution Example](#334-execution-example)
   - [3.4 Key Concepts Highlighted](#34-key-concepts-highlighted)
   - [3.5 Conclusion](#35-conclusion)
+- [4. Routing Functions and Conditional Edges](#4-routing-functions-and-conditional-edges)
+  - [4.1 What a Routing Function Does](#41-what-a-routing-function-does)
+  - [4.2 Choosing source, path, and path_map](#42-choosing-source-path-and-path_map)
+  - [4.3 Returning Node Names or Action Labels](#43-returning-node-names-or-action-labels)
+    - [4.3.1 Return Node Names Directly](#431-return-node-names-directly)
+    - [4.3.2 Return Action Labels and Map Them to Nodes](#432-return-action-labels-and-map-them-to-nodes)
+  - [4.4 Complete Router Example](#44-complete-router-example)
+  - [4.5 State Before and After Routing](#45-state-before-and-after-routing)
+  - [4.6 Invalid Actions and Common Mistakes](#46-invalid-actions-and-common-mistakes)
 
 ## 1. Introduction to Agents with LangGraph
 
@@ -135,7 +144,7 @@ In LangGraph, an agentic workflow lets a model, such as an LLM, control the exec
      workflow.add_conditional_edges(START, routing_function, ["node_a", "node_b"])
      ```
 
-     The optional third argument, `path_map`, lists the possible destinations so LangGraph can validate and draw the graph.
+     The optional third argument, `path_map`, accepts a **list or a dictionary**. A list such as `["node_a", "node_b"]` works when the router returns those exact node names; a dictionary such as `{"reverse": "node_a", "upper": "node_b"}` translates other return labels into node names. See section 4 for both forms and how to choose between them.
 
    Edges refer to nodes by their names as strings, not by the node functions themselves.
 
@@ -315,3 +324,209 @@ workflow.add_edge("model", END)
 
 - LangGraph enables building modular, sequential workflows for both simple data tasks and complex AI-driven applications.
 - It sets a strong foundation for more advanced multi-node and multi-agent workflows.
+
+## 4. Routing Functions and Conditional Edges
+
+### 4.1 What a Routing Function Does
+
+A normal edge fixes the next step: `workflow.add_edge("node_a", "node_b")` always sends execution from `node_a` to `node_b`. A conditional edge chooses the next step at run time by calling a **routing function** with the current state.
+
+In the [router exercise](../exercises/06-langgraph-router-starter.ipynb), the input includes an `action`: `"reverse"` should select `node_a`, while `"upper"` should select `node_b`. This decision needs no LLM; ordinary Python conditions are enough.
+
+Keep the two return values distinct:
+
+- A processing node returns a state update, such as `{"output": "olleh"}`.
+- A routing function returns a destination or a label identifying a destination, such as `"node_a"` or `"reverse"`.
+
+The router's return value controls execution. It is not written into the state, and the router does not need to be registered with `add_node()`.
+
+### 4.2 Choosing source, path, and path_map
+
+The registration has this structure:
+
+```python
+workflow.add_conditional_edges(
+    source=START,
+    path=routing_function,
+    path_map={"node_a": "node_a", "node_b": "node_b"},
+)
+```
+
+Choose the arguments in this order:
+
+1. **`source`: Where should the decision happen?** Use `START` to choose the first processing node from the initial input. Use a registered node name, such as `"classify"`, to choose what happens after that node finishes; the router then sees the state including that node's updates.
+2. **`path`: Which callable makes the decision?** Pass the function itself: `path=routing_function`. LangGraph calls it with the state during execution. Do not pass `"routing_function"` (a string) or `routing_function(state)` (an immediate call).
+3. **`path_map`: How do the returned values identify destinations?** This argument accepts **either a list or a dictionary**. Use a list when the router returns destination node names directly. Use a dictionary when you need to translate return labels into destination names: each **key is a possible router return value**, and its **value is the destination's registered node name**, or `END` to stop that branch.
+
+The parameter names `source`, `path`, and `path_map` belong to the API. The function name `routing_function` is your choice: `choose_action` would work just as well if passed as `path=choose_action`.
+
+For a dictionary, the relationship is:
+
+```text
+current state → path(state) → returned value → path_map[returned value] → destination
+```
+
+`path_map` does not inspect `state["action"]` itself. It translates whatever `path` returns. It also does not choose a destination by list position.
+
+### 4.3 Returning Node Names or Action Labels
+
+#### 4.3.1 Return Node Names Directly
+
+This version matches the exercise's routing function:
+
+```python
+def routing_function(state: State) -> Literal["node_a", "node_b"]:
+    if state["action"] == "reverse":
+        return "node_a"
+    elif state["action"] == "upper":
+        return "node_b"
+    raise ValueError(f"Unsupported action: {state['action']!r}")
+```
+
+Because it returns node names, use an identity mapping:
+
+```python
+workflow.add_conditional_edges(
+    source=START,
+    path=routing_function,
+    path_map={"node_a": "node_a", "node_b": "node_b"},
+)
+```
+
+For this case, the list form is equivalent:
+
+```python
+workflow.add_conditional_edges(
+    source=START,
+    path=routing_function,
+    path_map=["node_a", "node_b"],
+)
+```
+
+A list is shorthand for mapping each listed name to itself:
+
+```python
+# These two path_map arguments are equivalent:
+path_map=["node_a", "node_b"]
+path_map={"node_a": "node_a", "node_b": "node_b"}
+```
+
+Its order is irrelevant: `["node_b", "node_a"]` behaves the same way. The router must return `"node_a"` or `"node_b"`, not an index such as `0` or `1`.
+
+A list cannot express a translation from `"reverse"` to `"node_a"`. If the router returns `"reverse"` or `"upper"`, use the dictionary shown in section 4.3.2. Passing `["reverse", "upper"]` would identify destinations named `"reverse"` and `"upper"`; it would not associate them with `node_a` and `node_b`.
+
+You can also omit `path_map` when the router returns actual destination names:
+
+```python
+workflow.add_conditional_edges(START, routing_function)
+```
+
+The `Literal` return annotation above describes the possible destinations and helps LangGraph draw the branches accurately when no explicit map is supplied. Without a map or suitable return annotation, the visualization may show connections to every node. An annotation does not validate actual input values at run time.
+
+#### 4.3.2 Return Action Labels and Map Them to Nodes
+
+Alternatively, return the action itself after checking it:
+
+```python
+def route_by_action(state: State) -> Literal["reverse", "upper"]:
+    if state["action"] == "reverse":
+        return "reverse"
+    elif state["action"] == "upper":
+        return "upper"
+    raise ValueError(f"Unsupported action: {state['action']!r}")
+
+
+workflow.add_conditional_edges(
+    source=START,
+    path=route_by_action,
+    path_map={"reverse": "node_a", "upper": "node_b"},
+)
+```
+
+Here the keys must be `"reverse"` and `"upper"`, because those are the router's return values. The values remain `"node_a"` and `"node_b"`, because those are the registered destinations.
+
+Use this registration **instead of** the preceding one. Both designs implement the same behavior; choose one consistent pairing of router and map. Returning `"node_a"` with a map keyed only by `"reverse"` and `"upper"` fails because the returned key is absent.
+
+### 4.4 Complete Router Example
+
+This self-contained version returns node names directly:
+
+```python
+from typing import Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    input: str
+    action: Literal["reverse", "upper"]
+    output: str
+
+
+def node_a(state: State):
+    return {"output": state["input"][::-1]}
+
+
+def node_b(state: State):
+    return {"output": state["input"].upper()}
+
+
+def routing_function(state: State) -> Literal["node_a", "node_b"]:
+    if state["action"] == "reverse":
+        return "node_a"
+    elif state["action"] == "upper":
+        return "node_b"
+    raise ValueError(f"Unsupported action: {state['action']!r}")
+
+
+workflow = StateGraph(State)
+workflow.add_node("node_a", node_a)
+workflow.add_node("node_b", node_b)
+
+workflow.add_conditional_edges(
+    source=START,
+    path=routing_function,
+    path_map={"node_a": "node_a", "node_b": "node_b"},
+)
+workflow.add_edge("node_a", END)
+workflow.add_edge("node_b", END)
+
+graph = workflow.compile()
+
+result = graph.invoke({"input": "hello", "action": "reverse", "output": ""})
+# {"input": "hello", "action": "reverse", "output": "olleh"}
+```
+
+Each invocation takes one branch:
+
+```text
+                   ┌─ "reverse" → node_a ─┐
+START → router ────┤                      ├→ END
+                   └─ "upper"   → node_b ─┘
+```
+
+The router in this diagram represents the conditional-edge decision, not an additional processing node.
+
+### 4.5 State Before and After Routing
+
+For the reverse invocation above, execution proceeds as follows:
+
+1. Initial state: `{"input": "hello", "action": "reverse", "output": ""}`.
+2. The router reads `action` and returns `"node_a"`. The state is unchanged.
+3. `path_map["node_a"]` selects the node registered as `"node_a"`.
+4. `node_a` receives the state and returns `{"output": "olleh"}`.
+5. LangGraph applies that update. With this schema's default replacement behavior, the final state is `{"input": "hello", "action": "reverse", "output": "olleh"}`.
+6. The edge from `node_a` reaches `END`.
+
+Only the processing node supplies a state update. The original `input` and `action` remain in the state.
+
+### 4.6 Invalid Actions and Common Mistakes
+
+- **Handle unsupported actions explicitly.** If neither condition matches and there is no final branch, Python returns `None`, which is not a configured destination here. The example raises `ValueError` with a useful message; a user-facing application could catch it and ask for a valid action. The `!r` conversion uses `repr()` to expose quotes and escaped characters in that message.
+- **Do not rely on `Literal` for runtime validation.** `TypedDict` and `Literal` supply type information; they do not prevent a caller from supplying `"lower"`.
+- **Use an error node when failure should be graph output.** A router can return an `"invalid"` label mapped to a registered error-handling node. That node can return an error message in `output`, then go to `END`. Mapping `"invalid"` directly to `END` stops the branch but does not itself write an error message.
+- **Match registered names.** After `workflow.add_node("node_a", node_a)`, routing refers to the string `"node_a"`, not the function object `node_a`.
+- **Avoid an extra unconditional edge from the same source.** Adding `workflow.add_edge(START, "node_a")` alongside this conditional entry can schedule `node_a` regardless of the router's choice. The conditional edge already defines the entry route.
+- **Distinguish alternatives from multiple destinations.** Listing two names in `path_map` declares possible routes. Returning a list such as `["node_a", "node_b"]` from the router requests both destinations; these two example nodes would then compete to update the same `output` key without a reducer.
+
+See the official [conditional-edge documentation](https://docs.langchain.com/oss/python/langgraph/graph-api#conditional-edges) and [`add_conditional_edges` implementation and API notes](https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/graph/state.py) for the routing contract and mapping options.
