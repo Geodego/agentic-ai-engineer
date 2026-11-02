@@ -128,6 +128,29 @@ Notes:
 - Without a reducer, updates overwrite the existing value.
 - With `Annotated` and `operator.add`, list updates append to the existing list.
 
+`add_messages` vs `operator.add` for chat messages:
+
+```python
+from typing import Annotated, TypedDict
+from operator import add
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
+class State(TypedDict):
+    messages: Annotated[list[AnyMessage], add_messages]  # chat history
+    issue_history: Annotated[list[str], add]             # plain list
+```
+
+`operator.add` only concatenates two lists. `add_messages` is LangGraph's message-aware reducer:
+
+- Merges by message ID: messages without an ID get one, and an update whose ID already exists replaces that message instead of adding a duplicate.
+- Deletes messages: returning `RemoveMessage(id=...)` removes a message, for example to trim history. `operator.add` can only grow the list.
+- Accepts flexible input: `("user", "hi")`, `{"role": "user", "content": "hi"}`, or a single message not wrapped in a list are converted to message objects. `operator.add` raises a `TypeError` on anything but a list.
+
+This matters with a checkpointer. If a caller passes the saved history plus a new message (`current_state["messages"] + [HumanMessage(...)]`), `add_messages` recognises the existing IDs and only appends the new message, while `operator.add` would duplicate the whole history on every turn.
+
+Rule of thumb: use `operator.add` for simple lists such as `issue_history`, and `add_messages` for chat messages. `MessagesState` is a ready-made state whose `messages` field already uses `add_messages`.
+
 ### 2.2 TypedDict vs Pydantic (when to choose what)
 
 - `TypedDict`
@@ -151,6 +174,39 @@ Notes:
 - Reducers
   - Define how updates are applied per channel.
   - Common patterns: overwrite (default), append for lists, or custom logic.
+- Immutable state
+  - State is not changed in place: nodes return a dict containing only the fields they update (a partial update).
+  - LangGraph merges that update into the current state, applying each field's reducer.
+
+    ```python
+    # Wrong: mutates the state passed in
+    def route(state: State):
+        state["department"] = "billing"
+        return state
+
+    # Right: returns only the fields to update
+    def route(state: State):
+        return {"department": "billing"}
+    ```
+
+- `InMemorySaver` (checkpointer)
+  - A checkpointer saves the graph's state after every step, so a later `invoke()` on the same thread continues from the saved state instead of starting empty.
+  - Attach it when compiling and identify the conversation with a `thread_id` in the config; each `thread_id` has its own separate state.
+  - `InMemorySaver` keeps checkpoints in memory only, so they are lost when the process stops: fine for demos and tests, while production uses a persistent checkpointer such as `SqliteSaver` or `PostgresSaver`.
+
+    ```python
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    app = workflow.compile(checkpointer=InMemorySaver())
+    config = {"configurable": {"thread_id": "user123"}}
+
+    app.invoke({"messages": [HumanMessage(content="My bill is too high")]}, config=config)
+    # Same thread_id: the saved state is loaded, only the new message is added
+    app.invoke({"messages": [HumanMessage(content="My internet is not working")]}, config=config)
+
+    app.get_state(config).values  # inspect the saved state
+    ```
+
 - Advanced features
   - Command objects for complex, consistent state mutations.
   - Conditional edges to route flow based on current state (e.g., route to billing when the request is about billing).

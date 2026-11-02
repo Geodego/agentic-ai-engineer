@@ -19,9 +19,11 @@ workflows.
 - [Lesson 03 LCEL demo](demos/03_LCEL.ipynb)
 - [Lesson 05 agents with tools demo](demos/05-agents-with-tools.ipynb)
 - [Lesson 06 LangGraph workflow demo](demos/06-langgraph-workflow.ipynb)
+- [Lesson 07 state management demo](demos/07-state-management-demo.ipynb)
 
 The demo notebooks call OpenAI when executed; review environment and cost
-settings before running them.
+settings before running them. The lesson 07 state management demo routes by
+keyword and makes no API calls.
 
 ## Exercises
 
@@ -29,10 +31,11 @@ settings before running them.
 - [Lesson 02 structured outputs](exercises/02_structured_outputs.ipynb)
 - [Lesson 03 multi-step workflow](exercises/03_multi_step_workflow.ipynb)
 - [Lesson 06 LangGraph router (starter)](exercises/06-langgraph-router-starter.ipynb)
+- [Lesson 07 state management (starter)](exercises/07-state-management-starter.ipynb)
 
 The chatbot, structured outputs, and multi-step workflow notebooks may call
 OpenAI when executed; review environment and cost settings before running
-them. The LangGraph router starter makes no API calls.
+them. The LangGraph router and state management starters make no API calls.
 
 ## Project
 
