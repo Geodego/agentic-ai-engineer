@@ -12,6 +12,7 @@ workflows.
 - [04. From LLM Calls to Agents](notes/04-from-LLM-calls-to-Agents.md)
 - [05. Extending Agents with Tools](notes/05-extending-agents-with-tools.md)
 - [06. Agentic Workflows with LangGraph](notes/06-agentic-workflows-with-langgraph.md)
+- [07. Agent State](notes/07-agent-state.md)
 
 ## Demos
 
