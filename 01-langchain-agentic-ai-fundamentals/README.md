@@ -13,6 +13,7 @@ workflows.
 - [05. Extending Agents with Tools](notes/05-extending-agents-with-tools.md)
 - [06. Agentic Workflows with LangGraph](notes/06-agentic-workflows-with-langgraph.md)
 - [07. Agent State](notes/07-agent-state.md)
+- [08. Agent Memory](notes/08-agent-memory.md)
 
 ## Demos
 
