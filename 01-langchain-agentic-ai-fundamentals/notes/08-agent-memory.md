@@ -9,6 +9,10 @@
   - [1.4 Strategies for Simulating Short-Term Memory](#14-strategies-for-simulating-short-term-memory)
   - [1.5 State vs. Session Memory](#15-state-vs-session-memory)
   - [1.6 Why Memory Matters](#16-why-memory-matters)
+  - [1.7 State, Short-Term Memory, and Long-Term Memory](#17-state-short-term-memory-and-long-term-memory)
+    - [1.7.1 State](#171-state)
+    - [1.7.2 Short-term Memory](#172-short-term-memory)
+    - [1.7.3 Long-Term Memory: Memory Across Sessions](#173-long-term-memory-memory-across-sessions)
 - [2. Agent Memory in LangGraph](#2-agent-memory-in-langgraph)
   - [2.1 Core Ideas](#21-core-ideas)
     - [2.1.1 Checkpointers (persistence)](#211-checkpointers-persistence)
@@ -66,6 +70,41 @@ Short-term memory is what makes agents feel responsive and intelligent. It allow
 - Reflect on earlier messages
 
 Without memory, agents reset with every prompt. With memory, they feel like assistants capable of maintaining a meaningful dialogue.
+
+### 1.7 State, Short-Term Memory, and Long-Term Memory
+
+When we talk about memory in the context of agentic systems, we often categorize it into three types: State, Short-term memory, and Long-term memory. It’s common to assume these refer to specific durations of time — but in reality, the distinction is more about scope and context, not just how long the information is stored.
+
+Let’s break down each one:
+
+#### 1.7.1 State
+
+The state of an agent refers to everything it knows during one execution. This includes intermediate decisions, tool calls, environment data, and transition snapshots as the agent moves through a task.
+
+- **Key idea:** State is ephemeral — it exists only for the duration of the execution.
+- **Example:** An agent answering a user question may keep track of which parts of the document it's consulted so far. That’s execution state.
+
+![State: Context vs Transitions — within one run_id, data accumulates as context grows across transitions, and the latest step forms a snapshot](assets/08-agent-memory/state-context-vs-transitions.png)
+
+#### 1.7.2 Short-term Memory
+
+Short-term memory allows the agent to maintain coherence and context across multiple executions within a single session. It helps the agent remember past interactions while the user is still engaged, without preserving full execution state.
+
+- **Scoped by:** Typically a session ID.
+- **Used for:** Dialogue continuity, task follow-up, context threading.
+- **Example:** In a multi-turn conversation, the agent remembers what was asked in previous turns and can reference earlier parts of the discussion.
+
+![Short-Term Memory: Context vs Executions — within one session_id, state accumulates as context grows across executions](assets/08-agent-memory/short-term-memory-context-vs-executions.png)
+
+#### 1.7.3 Long-Term Memory: Memory Across Sessions
+
+Long-term memory persists key information across sessions and executions, often personalized to the user. It doesn’t retain every detail, but stores essential facts, preferences, and experiences to support personalization and learning over time.
+
+- **Scoped by:** Typically a user ID.
+- **Used for:** Personalization, knowledge accumulation, remembering user goals and behaviors.
+- **Example:** The agent recalls that the user prefers concise summaries or that they’re working on a project about climate policy.
+
+![Long-Term Memory: Context vs Sessions — within one user_id, info accumulates as context grows across sessions, such as a user preference](assets/08-agent-memory/long-term-memory-context-vs-sessions.png)
 
 ## 2. Agent Memory in LangGraph
 
